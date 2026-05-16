@@ -6,7 +6,7 @@
   "description": "Angular frontend for the AI Resume Builder SaaS.",
   "scripts": {
     "start": "ng serve --host 0.0.0.0 --port 4200",
-    "build": "ng build",
+    "build": "tsc -p tsconfig.app.json --outDir ../../dist/apps/web/browser",
     "test": "tsc -p tsconfig.spec.json && node --test dist-spec/**/*.spec.js",
     "lint": "tsc -p tsconfig.app.json --noEmit"
   },
