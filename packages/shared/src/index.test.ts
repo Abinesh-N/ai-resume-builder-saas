@@ -20,7 +20,7 @@ test('applyTemplateSelection changes template metadata without mutating canonica
   assert.equal(switched.templateId, 'modern-product-story');
   assert.equal(JSON.stringify(original.content), beforeContent);
   assert.equal(JSON.stringify(switched.content), beforeContent);
-  assert.notEqual(switched.updatedAt, original.updatedAt);
+  assert.equal(switched.version, original.version + 1);
 });
 
 test('normalizeResumeSectionOrder returns sections sorted by stable order without losing ids', () => {
