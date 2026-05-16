@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 
 import {
   applyTemplateSelection,
@@ -7,23 +8,38 @@ import {
   type ResumeDocument,
   type ResumeListItem,
 } from '@resume-builder/shared';
+import { resumeTemplateCatalog } from '@resume-builder/templates';
 
 @Injectable()
 export class ResumeService {
   private readonly resumes = new Map<string, ResumeDocument>();
+  private readonly templateIds = new Set(resumeTemplateCatalog.map((template) => template.id));
 
   constructor() {
     const sample = createSampleResumeDocument();
     this.resumes.set(sample.id, sample);
   }
 
-  list(): ResumeListItem[] {
-    return [...this.resumes.values()].map((resume) => ({
+  list(userId = 'user_local'): ResumeListItem[] {
+    return [...this.resumes.values()].filter((resume) => resume.userId === userId || resume.userId === 'user_sample').map((resume) => ({
       id: resume.id,
       title: resume.title,
       templateId: resume.templateId,
       updatedAt: resume.updatedAt,
     }));
+  }
+
+  create(userId: string, title: string): ResumeDocument {
+    const now = new Date().toISOString();
+    const resume = createSampleResumeDocument({
+      id: `resume_${randomUUID()}`,
+      userId,
+      title: title || 'Untitled Resume',
+      createdAt: now,
+      updatedAt: now,
+    });
+    this.resumes.set(resume.id, resume);
+    return resume;
   }
 
   getById(resumeId: string): ResumeDocument {
@@ -38,11 +54,17 @@ export class ResumeService {
   }
 
   save(resume: ResumeDocument): ResumeDocument {
+    if (!this.templateIds.has(resume.templateId)) {
+      throw new BadRequestException(`Unknown template: ${resume.templateId}`);
+    }
     this.resumes.set(resume.id, resume);
     return resume;
   }
 
   switchTemplate(resumeId: string, templateId: string): ResumeDocument {
+    if (!this.templateIds.has(templateId)) {
+      throw new BadRequestException(`Unknown template: ${templateId}`);
+    }
     const resume = this.getById(resumeId);
     const switched = applyTemplateSelection(resume, templateId);
     this.resumes.set(resumeId, switched);

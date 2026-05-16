@@ -1,6 +1,8 @@
-import { Controller, Param, Post } from '@nestjs/common';
+import { UseGuards, Controller, Param, Post } from '@nestjs/common';
 import { PdfService } from './pdf.service.js';
+import { DevAuthGuard } from '../auth/dev-auth.guard.js';
 
+@UseGuards(DevAuthGuard)
 @Controller('pdf')
 export class PdfController {
   constructor(private readonly pdf: PdfService) {}

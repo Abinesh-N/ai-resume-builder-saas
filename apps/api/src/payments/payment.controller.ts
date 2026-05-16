@@ -1,7 +1,9 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import type { VerifyPaymentRequest } from '@resume-builder/shared';
 import { PaymentService } from './payment.service.js';
+import { DevAuthGuard } from '../auth/dev-auth.guard.js';
 
+@UseGuards(DevAuthGuard)
 @Controller('payments')
 export class PaymentController {
   constructor(private readonly payments: PaymentService) {}

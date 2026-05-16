@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { resumeTemplateCatalog } from '@resume-builder/templates';
 
 @Injectable()
@@ -8,6 +8,10 @@ export class TemplateService {
   }
 
   findById(templateId: string) {
-    return resumeTemplateCatalog.find((template) => template.id === templateId || template.slug === templateId);
+    const template = resumeTemplateCatalog.find((candidate) => candidate.id === templateId || candidate.slug === templateId);
+    if (!template) {
+      throw new NotFoundException(`Template ${templateId} not found`);
+    }
+    return template;
   }
 }

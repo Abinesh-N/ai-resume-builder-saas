@@ -3,32 +3,55 @@ import test from 'node:test';
 
 import { PaymentService } from './payment.service.js';
 
-test('verifyRazorpaySignature accepts a valid backend HMAC signature', () => {
-  const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec' });
-  const signature = service.createExpectedSignature('order_123', 'pay_456');
+test('verifyRazorpaySignature accepts a valid backend HMAC signature and records paid entitlement', () => {
+  const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
+  const order = service.createOrder('resume_123', 'user_123');
+  const signature = service.createExpectedSignature(order.orderId, 'pay_456');
 
+  assert.equal(
+    service.verifyRazorpaySignature({
+      razorpayOrderId: order.orderId,
+      razorpayPaymentId: 'pay_456',
+      razorpaySignature: signature,
+      resumeId: 'resume_123',
+    }, 'user_123'),
+    true,
+  );
+  assert.equal(service.hasPaidPdfEntitlement('resume_123', 'user_123'), true);
+});
+
+test('verifyRazorpaySignature rejects a tampered payment id', () => {
+  const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
+  const order = service.createOrder('resume_123', 'user_123');
+  const signature = service.createExpectedSignature(order.orderId, 'pay_456');
+
+  assert.equal(
+    service.verifyRazorpaySignature({
+      razorpayOrderId: order.orderId,
+      razorpayPaymentId: 'pay_tampered',
+      razorpaySignature: signature,
+      resumeId: 'resume_123',
+    }, 'user_123'),
+    false,
+  );
+});
+
+test('verifyRazorpaySignature rejects missing signatures without throwing', () => {
+  const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
   assert.equal(
     service.verifyRazorpaySignature({
       razorpayOrderId: 'order_123',
       razorpayPaymentId: 'pay_456',
-      razorpaySignature: signature,
+      razorpaySignature: '',
       resumeId: 'resume_123',
-    }),
-    true,
+    }, 'user_123'),
+    false,
   );
 });
 
-test('verifyRazorpaySignature rejects a tampered payment id', () => {
-  const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec' });
-  const signature = service.createExpectedSignature('order_123', 'pay_456');
-
-  assert.equal(
-    service.verifyRazorpaySignature({
-      razorpayOrderId: 'order_123',
-      razorpayPaymentId: 'pay_tampered',
-      razorpaySignature: signature,
-      resumeId: 'resume_123',
-    }),
-    false,
+test('production payment config fails closed when Razorpay secrets are missing', () => {
+  assert.throws(
+    () => new PaymentService({ keyId: '', keySecret: '', webhookSecret: '', nodeEnv: 'production' }),
+    /Razorpay secrets are required/,
   );
 });

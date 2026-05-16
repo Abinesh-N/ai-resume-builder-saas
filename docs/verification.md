@@ -13,7 +13,7 @@ Breakdown:
 - `npm run verify:repo` — passed, repository bootstrap verification passed.
 - `npm run lint` — passed for `apps/api`, `apps/web`, `packages/shared`, and `packages/templates` via TypeScript checks.
 - `npm run test` — passed all workspace tests:
-  - `@resume-builder/api` — 5/5 Node tests passed.
+  - `@resume-builder/api` — 10/10 Node tests passed.
   - `@resume-builder/web` — 2/2 Node tests passed.
   - `@resume-builder/shared` — 3/3 Node tests passed.
   - `@resume-builder/templates` — build passed; no template-specific tests defined yet.

@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AiController } from './ai/ai.controller.js';
 import { AiService } from './ai/ai.service.js';
 import { AuthController } from './auth/auth.controller.js';
+import { DevAuthGuard } from './auth/dev-auth.guard.js';
 import { PaymentController } from './payments/payment.controller.js';
 import { PaymentService } from './payments/payment.service.js';
 import { PdfController } from './pdf/pdf.controller.js';
@@ -17,6 +18,6 @@ import { UsersController } from './users/users.controller.js';
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true })],
   controllers: [AuthController, UsersController, ResumeController, TemplateController, PaymentController, PdfController, AiController],
-  providers: [ResumeService, TemplateService, PaymentService, PdfService, AiService],
+  providers: [ResumeService, TemplateService, PaymentService, PdfService, AiService, DevAuthGuard],
 })
 export class AppModule {}

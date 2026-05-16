@@ -1,6 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ResumeService } from './resume.service.js';
+import { DevAuthGuard } from '../auth/dev-auth.guard.js';
 
+@UseGuards(DevAuthGuard)
 @Controller('resumes')
 export class ResumeController {
   constructor(private readonly resumes: ResumeService) {}

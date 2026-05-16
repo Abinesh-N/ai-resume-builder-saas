@@ -1,5 +1,7 @@
-import { Controller, Get } from '@nestjs/common';
+import { UseGuards, Controller, Get } from '@nestjs/common';
+import { DevAuthGuard } from '../auth/dev-auth.guard.js';
 
+@UseGuards(DevAuthGuard)
 @Controller('users')
 export class UsersController {
   @Get('me')

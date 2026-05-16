@@ -1,9 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { PdfExportResponse } from '@resume-builder/shared';
+import { PaymentService } from '../payments/payment.service.js';
 
 @Injectable()
 export class PdfService {
-  async createExport(resumeId: string): Promise<PdfExportResponse> {
+  constructor(private readonly payments: PaymentService) {}
+
+  async createExport(resumeId: string, userId = 'user_local'): Promise<PdfExportResponse> {
+    if (!this.payments.hasPaidPdfEntitlement(resumeId, userId)) {
+      throw new ForbiddenException('Payment verification required before PDF export');
+    }
     const exportId = `pdf_${Date.now().toString(36)}`;
     return {
       exportId,
