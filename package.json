@@ -1,0 +1,30 @@
+{
+  "name": "resume-builder-saas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered resume builder SaaS monorepo: Angular frontend, NestJS API, PostgreSQL, Razorpay, Puppeteer PDF export.",
+  "engines": {
+    "node": ">=20.19.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/api & npm run start --workspace apps/web",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run start --workspace apps/web",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,js,json,md,scss,html,yml,yaml}\"",
+    "db:migrate": "npm run db:migrate --workspace apps/api",
+    "db:seed": "npm run db:seed --workspace apps/api",
+    "verify:repo": "node scripts/verify-repo.mjs",
+    "verify": "npm run verify:repo && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}
