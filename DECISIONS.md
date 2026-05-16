@@ -17,3 +17,6 @@ Both Angular and NestJS consume `@resume-builder/shared` for API route constants
 
 ## 2026-05-16: Browser screenshots deferred to QA
 The CLI worker verified Angular with tests/builds but did not launch a browser capture session. Screenshot placeholders and capture requirements live in `docs/screenshots/README.md` and `docs/design/screenshot-github-asset-plan.md`.
+
+## 2026-05-16: Local web build fallback
+The monorepo preserves the documented Node.js 22.12+ engine for Angular 21 and Puppeteer 25, but the recovery host only has Node.js 18.12.0. To keep local verification runnable, `apps/web` uses a TypeScript artifact build for `npm run build`; Angular CLI dev/serve workflows still require the documented Node engine.

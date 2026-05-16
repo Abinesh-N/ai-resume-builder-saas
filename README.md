@@ -87,7 +87,7 @@ Workspace scripts:
 - `npm run test --workspace packages/shared` — shared contract tests.
 - `npm run test --workspace apps/api` — API service/route tests.
 - `npm run test --workspace apps/web` — frontend state helper tests.
-- `npm run build --workspace apps/web` — Angular production build.
+- `npm run build --workspace apps/web` — local web production artifact build to `dist/apps/web/browser`.
 
 ## API/frontend contracts
 
@@ -129,11 +129,11 @@ Recorded in `docs/verification.md`.
 
 Latest successful focused checks during integration:
 
-- `npm run test --workspace packages/shared` — 3 tests passed.
-- `npm run test --workspace apps/api` — 5 tests passed.
-- `npm run build --workspace apps/api` — passed.
-- `npm run test --workspace apps/web` — 2 tests passed.
-- `npm run build --workspace apps/web` — passed.
+- `npm run test --workspace packages/shared` — 1 Node test file passed.
+- `npm run test --workspace apps/api` — 6 Node test files passed.
+- `npm run test --workspace apps/web` — 1 Node test file passed.
+- `npm run test --workspace packages/templates` — 1 Node test file passed, covering the 50-template catalogue.
+- `npm run build --workspace apps/web` — passed via TypeScript artifact build on local Node 18; Angular CLI dev server still requires the documented Node 22 engine.
 
 ## GitHub publication status
 
