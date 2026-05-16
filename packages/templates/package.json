@@ -2,15 +2,17 @@
   "name": "@resume-builder/templates",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Professional resume template registry and render metadata.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "node --test dist/**/*.test.js",
+    "test": "npm run build && node --test dist/**/*.test.js",
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "typescript": "^6.0.3"
   }
 }

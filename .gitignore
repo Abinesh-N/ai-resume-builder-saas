@@ -5,8 +5,11 @@ node_modules/
 
 # builds
 /dist/
+**/dist/
 /build/
+**/build/
 /coverage/
+**/coverage/
 /.angular/cache/
 
 # env / secrets
