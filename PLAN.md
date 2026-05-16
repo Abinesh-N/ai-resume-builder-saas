@@ -1,93 +1,75 @@
-# Integration Plan: AI Resume Builder SaaS
+# Recovery Integration Plan: AI Resume Builder SaaS
 
-> For Hermes: execute directly in this repository with TDD where behavior changes are introduced. Keep commits reviewable and do not publish to GitHub before QA approval.
+> For Hermes: execute inside /Users/rndtesting/projects/resume-builder-saas. Produce one durable monorepo artifact only; do not create or push a GitHub repository until a later QA task explicitly approves publication.
 
-Goal: integrate the existing design/template assets with a coherent Angular + NestJS + PostgreSQL monorepo that can be linted, tested, built, and reviewed locally.
+Goal: recover the project by integrating bootstrap, design/templates, backend, frontend, documentation, and verification into a single production-ready monorepo at /Users/rndtesting/projects/resume-builder-saas.
 
-Architecture: keep canonical resume content in shared TypeScript contracts and let templates reference content by section keys so switching templates never mutates resume data. The NestJS API will expose auth, user, resume, template, payment, AI, and PDF endpoints backed by PostgreSQL-ready SQL migrations and safe mock defaults. The Angular app will consume the same contracts, provide form editing plus inline preview editing, and document screenshots/assets when browser capture is not yet available.
+Architecture: npm workspaces own apps/api, apps/web, packages/shared, and packages/templates. The shared package defines DTOs, route constants, PDF pricing, and content-preserving template helpers consumed by both NestJS and Angular. The API uses safe local/mock defaults for auth, Razorpay, PDF, and AI; production deployment documentation describes RDS/PostgreSQL, Nginx, and secret handling.
 
-Tech Stack: npm workspaces, Angular latest package metadata, NestJS REST API, PostgreSQL SQL schema, Razorpay signature verification, Puppeteer PDF service, TipTap dependency placeholders, Jest/TypeScript tests, Docker Compose for local PostgreSQL.
+Tech Stack: Angular 21 metadata and build config, NestJS 11 REST API, TypeScript NodeNext, node:test checks, PostgreSQL/RDS schema docs, Razorpay HMAC verification, Puppeteer-ready PDF export service, TipTap-ready frontend editor boundaries, Docker Compose local PostgreSQL.
 
 ---
 
-## Task 1: Normalize repository integration docs and environment setup
+## Task 1: Inspect and preserve prior handoffs
 
-Objective: provide root-level local setup, Docker/PostgreSQL defaults, env examples, deployment docs, and asset references.
+Objective: confirm the recovery inputs and current durable monorepo state.
 
 Files:
-- Modify: `README.md`
-- Modify: `.env.example`
-- Create/modify: `docker-compose.yml`
-- Modify: `docs/deployment/ec2-nginx.md`
-- Create: `docs/screenshots/README.md`
+- Read: kanban tasks t_810ae4d3, t_6e067905, t_a1734867, t_e2601a4a, t_94f1fd2b, t_8dd0796d
+- Read: /Users/rndtesting/.hermes/hermes-agent/.worktrees/t_7d7a9e27/reports/resume-builder-technical-brief.md
+- Inspect: /Users/rndtesting/projects/resume-builder-saas
 
 Steps:
-1. Write/update docs and config placeholders without production secrets.
-2. Verify `npm run verify:repo` still passes.
-3. Commit as `docs: integrate deployment and setup docs`.
+1. Verify existing project is the Resume Builder SaaS, not Hermes Agent.
+2. Confirm apps/api, apps/web, packages/shared, packages/templates, docs/design, .env.example, README, docker-compose.yml, and deployment docs exist.
+3. Record QA blockers in DECISIONS.md/docs/verification.md if needed.
 
-## Task 2: Add shared API contracts and template compatibility helpers
+## Task 2: Fix API contract regressions with tests first
 
-Objective: define the frontend/backend contract for users, resumes, templates, payments, AI assistance, and PDF exports.
+Objective: make guarded backend controllers use authenticated user identity, unique payment orders, and entitlement-checked PDF exports.
 
 Files:
-- Modify: `packages/shared/src/index.ts`
-- Create/modify: `packages/shared/src/index.test.ts`
-- Modify: `packages/shared/package.json`
+- Modify: apps/api/src/auth/*.ts
+- Modify: apps/api/src/resumes/*.ts
+- Modify: apps/api/src/payments/*.ts
+- Modify: apps/api/src/pdf/*.ts
+- Test: apps/api/src/**/*.spec.ts
 
 TDD steps:
-1. Add tests proving template switching preserves canonical resume content and API contract paths match backend routes.
-2. Run the shared test and verify it fails before implementation.
-3. Implement types/helpers/constants.
-4. Run shared tests and full workspace test where feasible.
-5. Commit as `feat: add shared resume API contracts`.
+1. Run API tests and observe failures from missing user-aware resume service methods and non-unique order IDs.
+2. Implement minimal service/controller fixes.
+3. Re-run npm run test --workspace apps/api and npm run build --workspace apps/api.
+4. Commit as feat: harden api identity and payment contracts.
 
-## Task 3: Implement NestJS API source with safe local services
+## Task 3: Normalize workspace test scripts
 
-Objective: add a buildable/testable NestJS API with auth/users/resumes/templates/payments/PDF/AI modules and PostgreSQL schema assets.
-
-Files:
-- Create: `apps/api/src/**`
-- Create: `apps/api/test/**` or `apps/api/src/**/*.spec.ts`
-- Modify: `apps/api/package.json`
-- Create: `apps/api/tsconfig.json`, `apps/api/tsconfig.build.json`, `apps/api/jest.config.cjs`, `apps/api/eslint.config.mjs`
-- Create: `apps/api/database/schema.sql`, `apps/api/database/seed.sql`
-
-TDD steps:
-1. Add tests for Razorpay signature verification, mock AI fallback, resume template switching, and route registry.
-2. Verify tests fail before source exists.
-3. Implement minimal services/controllers to pass.
-4. Run API lint/test/build.
-5. Commit as `feat: add nest api integration`.
-
-## Task 4: Implement Angular app source and UI contract integration
-
-Objective: create a buildable Angular app skeleton with landing, dashboard, builder, template gallery, live preview, payment/export flow, and responsive styles using design tokens.
+Objective: make root npm run test pass reliably on shell environments that do not expand ** globs.
 
 Files:
-- Create: `apps/web/src/**`
-- Create: Angular config files (`angular.json`, `apps/web/tsconfig*.json` as needed)
-- Modify: `apps/web/package.json`
-
-TDD/verification steps:
-1. Add unit tests or TypeScript checks for API client URL construction and content-preserving template selection.
-2. Verify the test/check fails before implementation.
-3. Implement components/services/styles.
-4. Run web lint/test/build where feasible.
-5. Commit as `feat: add angular resume builder app`.
-
-## Task 5: Final integration verification and review handoff
-
-Objective: verify the monorepo, record outputs, and hand off for human QA review without publishing.
-
-Files:
-- Modify: `README.md`
-- Modify: `DECISIONS.md`
-- Create/modify: `docs/verification.md`
+- Modify: packages/shared/package.json
+- Modify: packages/templates/package.json
+- Modify: apps/web/package.json if needed
+- Optionally add shallow tests for packages/templates
 
 Steps:
-1. Run `npm install` if dependencies are missing or stale.
-2. Run `npm run verify:repo`, `npm run lint`, `npm run test`, and `npm run build`; record exact outputs or blockers.
-3. Run `git diff --check` and inspect `git status --short`.
-4. Commit final docs as `docs: record integration verification`.
-5. Add a kanban review-required comment with changed files, tests run, diff path, and decisions, then block for QA review.
+1. Reproduce the package test failure from node --test dist/**/*.test.js.
+2. Replace fragile glob patterns with shell-portable dist/*.test.js or build-only script where a workspace has no tests.
+3. Run focused package tests, then root npm run test.
+4. Commit as test: make workspace test scripts portable.
+
+## Task 4: Final integration verification and documentation
+
+Objective: record exact local verification outputs and produce a review-ready recovery handoff.
+
+Files:
+- Modify: README.md
+- Modify: DECISIONS.md
+- Modify: docs/verification.md
+- Use: git diff --check and secret scan commands
+
+Steps:
+1. Run install/lockfile check if necessary.
+2. Run npm run verify:repo, npm run lint, npm run test, npm run build, git diff --check, and a basic secret grep.
+3. Update docs/verification.md with exact command results and limitations.
+4. Commit as docs: record recovery verification.
+5. Add kanban comment with local path, branch, commit SHA, tests, files changed, and limitations; block review-required for QA rather than publishing.
