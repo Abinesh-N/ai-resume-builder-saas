@@ -70,6 +70,15 @@ Current local note: this machine has Node 18.12.0 and npm 8.19.2, which is below
 
 Not published. QA approval is required before creating a public GitHub repository. See `docs/github-publication-plan.md`.
 
+## Design assets
+
+- `docs/design/ui-ux-system.md` — responsive landing, dashboard, builder UX, visual tokens, and interaction rules.
+- `docs/design/resume-builder-flows.md` — route map and form/inline builder flow specs for Angular implementation.
+- `docs/design/template-catalog.md` — human-readable 50-template catalogue across ATS-friendly, Modern, Creative, Minimal, and Executive categories.
+- `docs/design/design-tokens.css` — starter app-level CSS custom properties.
+- `docs/design/screenshot-github-asset-plan.md` — screenshot and GitHub asset capture plan.
+- `packages/templates/src/index.ts` — machine-readable 50-template manifest registry for implementation.
+
 ## Screenshots
 
 Screenshots are intentionally pending until the Angular UI is implemented. Place review screenshots in `screenshots/` when available.
