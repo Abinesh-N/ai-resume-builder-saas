@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 import { PDF_PRICE_INR, type CreatePaymentOrderResponse, type VerifyPaymentRequest } from '@resume-builder/shared';
 
@@ -34,7 +34,7 @@ export class PaymentService {
     if (!resumeId) {
       throw new BadRequestException('resumeId is required');
     }
-    const suffix = Buffer.from(`${resumeId}:${userId}:${Date.now()}`).toString('base64url').slice(0, 16);
+    const suffix = randomUUID().replace(/-/g, '').slice(0, 16);
     const orderId = `order_local_${suffix}`;
     this.payments.set(orderId, {
       orderId,

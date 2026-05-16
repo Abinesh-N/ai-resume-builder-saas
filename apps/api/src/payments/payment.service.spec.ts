@@ -20,6 +20,13 @@ test('verifyRazorpaySignature accepts a valid backend HMAC signature and records
   assert.equal(service.hasPaidPdfEntitlement('resume_123', 'user_123'), true);
 });
 
+test('createOrder generates unique order ids for rapid repeated requests', () => {
+  const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
+  const ids = new Set(Array.from({ length: 25 }, () => service.createOrder('resume_123', 'user_123').orderId));
+
+  assert.equal(ids.size, 25);
+});
+
 test('verifyRazorpaySignature rejects a tampered payment id', () => {
   const service = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
   const order = service.createOrder('resume_123', 'user_123');

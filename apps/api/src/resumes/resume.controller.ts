@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { ResumeService } from './resume.service.js';
+import { CurrentUserId } from '../auth/current-user.decorator.js';
 import { DevAuthGuard } from '../auth/dev-auth.guard.js';
+import { ResumeService } from './resume.service.js';
 
 @UseGuards(DevAuthGuard)
 @Controller('resumes')
@@ -8,22 +9,22 @@ export class ResumeController {
   constructor(private readonly resumes: ResumeService) {}
 
   @Get()
-  list() {
-    return this.resumes.list();
+  list(@CurrentUserId() userId = 'user_local') {
+    return this.resumes.list(userId);
   }
 
   @Get(':resumeId')
-  get(@Param('resumeId') resumeId: string) {
-    return this.resumes.getById(resumeId);
+  get(@Param('resumeId') resumeId: string, @CurrentUserId() userId = 'user_local') {
+    return this.resumes.getByIdForUser(resumeId, userId);
   }
 
   @Post()
-  create() {
-    return this.resumes.save(this.resumes.getById('resume_sample'));
+  create(@CurrentUserId() userId = 'user_local', @Body() body: { title?: string } = {}) {
+    return this.resumes.create(userId, body.title ?? 'Untitled Resume');
   }
 
   @Patch(':resumeId/template')
-  switchTemplate(@Param('resumeId') resumeId: string, @Body() body: { templateId: string }) {
-    return this.resumes.switchTemplate(resumeId, body.templateId);
+  switchTemplate(@Param('resumeId') resumeId: string, @Body() body: { templateId: string }, @CurrentUserId() userId = 'user_local') {
+    return this.resumes.switchTemplateForUser(resumeId, body.templateId, userId);
   }
 }

@@ -53,6 +53,14 @@ export class ResumeService {
     };
   }
 
+  getByIdForUser(resumeId: string, userId = 'user_local'): ResumeDocument {
+    const resume = this.getById(resumeId);
+    if (resume.userId !== userId && resume.userId !== 'user_sample') {
+      throw new NotFoundException(`Resume ${resumeId} not found`);
+    }
+    return resume;
+  }
+
   save(resume: ResumeDocument): ResumeDocument {
     if (!this.templateIds.has(resume.templateId)) {
       throw new BadRequestException(`Unknown template: ${resume.templateId}`);
@@ -62,10 +70,14 @@ export class ResumeService {
   }
 
   switchTemplate(resumeId: string, templateId: string): ResumeDocument {
+    return this.switchTemplateForUser(resumeId, templateId);
+  }
+
+  switchTemplateForUser(resumeId: string, templateId: string, userId = 'user_local'): ResumeDocument {
     if (!this.templateIds.has(templateId)) {
       throw new BadRequestException(`Unknown template: ${templateId}`);
     }
-    const resume = this.getById(resumeId);
+    const resume = this.getByIdForUser(resumeId, userId);
     const switched = applyTemplateSelection(resume, templateId);
     this.resumes.set(resumeId, switched);
     return switched;

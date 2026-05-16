@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
+import { requiredJwtSecret } from './auth/dev-auth.guard.js';
 
 import { AiController } from './ai/ai.controller.js';
 import { AiService } from './ai/ai.service.js';
@@ -16,7 +18,7 @@ import { TemplateService } from './templates/template.service.js';
 import { UsersController } from './users/users.controller.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), JwtModule.register({ secret: requiredJwtSecret() })],
   controllers: [AuthController, UsersController, ResumeController, TemplateController, PaymentController, PdfController, AiController],
   providers: [ResumeService, TemplateService, PaymentService, PdfService, AiService, DevAuthGuard],
 })
