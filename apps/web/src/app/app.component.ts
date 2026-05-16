@@ -49,6 +49,7 @@ export class AppComponent {
   }
 
   selectTemplate(templateId: string): void {
+    this.persistActiveEditorText();
     this.resume.set(selectTemplateForPreview(this.resume(), templateId));
     this.syncEditorToActiveSection();
   }
@@ -61,17 +62,13 @@ export class AppComponent {
   }
 
   setActiveSection(sectionId: string): void {
+    this.persistActiveEditorText();
     this.activeSectionId.set(sectionId);
     this.syncEditorToActiveSection();
   }
 
   saveInlineSection(): void {
-    const section = this.activeSection();
-    if (!section) {
-      return;
-    }
-    const editedText = this.editor?.getText() ?? this.inlineEditorText();
-    this.resume.set(applyInlineSectionText(this.resume(), section.id, editedText));
+    this.persistActiveEditorText();
     this.syncEditorToActiveSection();
   }
 
@@ -95,6 +92,15 @@ export class AppComponent {
     const text = this.activeSectionText();
     this.inlineEditorText.set(text);
     this.editor?.commands.setContent(this.wrapEditorText(text), { emitUpdate: false });
+  }
+
+  private persistActiveEditorText(): void {
+    const section = this.activeSection();
+    if (!section || this.mode() !== 'inline') {
+      return;
+    }
+    const editedText = this.editor?.getText() ?? this.inlineEditorText();
+    this.resume.set(applyInlineSectionText(this.resume(), section.id, editedText));
   }
 
   private activeSectionText(): string {

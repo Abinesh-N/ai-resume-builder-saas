@@ -54,6 +54,28 @@ test('createExport writes a paid PDF fallback artifact and returns a download UR
   }
 });
 
+test('resolveExport rejects expired export artifacts', async () => {
+  const exportDir = await mkdtemp(join(tmpdir(), 'resume-pdf-expired-'));
+  try {
+    const payments = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
+    const pdf = new PdfService(payments, undefined, { exportDir, disableBrowser: true, exportTtlMs: -1 });
+    const order = payments.createOrder('resume_sample', 'user_123');
+    const signature = payments.createExpectedSignature(order.orderId, 'pay_456');
+    payments.verifyRazorpaySignature({
+      razorpayOrderId: order.orderId,
+      razorpayPaymentId: 'pay_456',
+      razorpaySignature: signature,
+      resumeId: 'resume_sample',
+    }, 'user_123');
+
+    const result = await pdf.createExport('resume_sample', 'user_123');
+
+    assert.throws(() => pdf.resolveExport(result.exportId, 'user_123'), /PDF export .* expired/);
+  } finally {
+    await rm(exportDir, { force: true, recursive: true });
+  }
+});
+
 test('resolveExport rejects unknown export ids', () => {
   const payments = new PaymentService({ keyId: 'rzp_test_local', keySecret: 'secret', webhookSecret: 'whsec', nodeEnv: 'development' });
   const pdf = new PdfService(payments, undefined, { disableBrowser: true });

@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
@@ -14,6 +14,7 @@ export const PDF_EXPORT_OPTIONS = 'PDF_EXPORT_OPTIONS';
 export interface PdfExportOptions {
   exportDir?: string;
   disableBrowser?: boolean;
+  exportTtlMs?: number;
 }
 
 export interface PdfExportArtifact {
@@ -45,7 +46,7 @@ export class PdfService {
     }
     const resume = this.resumes.getByIdForUser(resumeId, userId);
     const exportId = `pdf_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    const expiresAt = new Date(Date.now() + (this.options.exportTtlMs ?? 15 * 60 * 1000)).toISOString();
     await mkdir(this.exportDir, { recursive: true });
     const filePath = join(this.exportDir, `${exportId}.pdf`);
     const html = this.renderResumeHtml(resume);
@@ -72,6 +73,11 @@ export class PdfService {
     const artifact = this.exports.get(exportId);
     if (!artifact || artifact.userId !== userId) {
       throw new NotFoundException(`PDF export ${exportId} not found`);
+    }
+    if (Date.parse(artifact.expiresAt) <= Date.now()) {
+      this.exports.delete(exportId);
+      void rm(artifact.filePath, { force: true });
+      throw new NotFoundException(`PDF export ${exportId} expired`);
     }
     return artifact;
   }
