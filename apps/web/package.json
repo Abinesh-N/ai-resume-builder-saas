@@ -2,12 +2,13 @@
   "name": "@resume-builder/web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Angular frontend for the AI Resume Builder SaaS.",
   "scripts": {
     "start": "ng serve --host 0.0.0.0 --port 4200",
     "build": "ng build",
-    "test": "ng test --watch=false",
-    "lint": "ng lint"
+    "test": "tsc -p tsconfig.spec.json && node --test dist-spec/**/*.spec.js",
+    "lint": "tsc -p tsconfig.app.json --noEmit"
   },
   "dependencies": {
     "@angular/animations": "^21.2.13",
@@ -17,6 +18,8 @@
     "@angular/forms": "^21.2.13",
     "@angular/platform-browser": "^21.2.13",
     "@angular/router": "^21.2.13",
+    "@resume-builder/shared": "file:../../packages/shared",
+    "@resume-builder/templates": "file:../../packages/templates",
     "@tiptap/core": "^3.23.4",
     "@tiptap/starter-kit": "^3.23.4",
     "rxjs": "^7.8.2",
@@ -24,8 +27,10 @@
     "zone.js": "^0.15.1"
   },
   "devDependencies": {
+    "@angular/build": "^21.2.11",
     "@angular/cli": "^21.2.11",
     "@angular/compiler-cli": "^21.2.13",
-    "typescript": "^6.0.3"
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,98 @@
+<main class="shell">
+  <section class="hero panel">
+    <div>
+      <p class="eyebrow">AI Resume Builder SaaS</p>
+      <h1>Build tailored resumes, switch templates safely, export exact PDFs.</h1>
+      <p class="lede">Angular frontend wired to the NestJS contract, 50 professional templates, mock-safe AI assistance, and Razorpay-ready ₹10 PDF exports.</p>
+      <div class="actions">
+        <a href="#builder" class="button primary">Open builder</a>
+        <a href="#templates" class="button ghost">Browse templates</a>
+      </div>
+    </div>
+    <aside class="stats">
+      <strong>50</strong><span>professional templates</span>
+      <strong>₹10</strong><span>per verified PDF export</span>
+      <strong>2</strong><span>editing modes</span>
+    </aside>
+  </section>
+
+  <section class="dashboard grid">
+    <article class="panel">
+      <h2>Dashboard</h2>
+      <p>{{ resume().title }}</p>
+      <p>Current template: <strong>{{ resume().templateId }}</strong></p>
+      <p>Export API: <code>{{ exportEndpoint() }}</code></p>
+    </article>
+    <article class="panel">
+      <h2>AI assistant</h2>
+      <p>Safe mock suggestions are shown unless an AI API key is configured on the backend.</p>
+      <ul>
+        <li>Improve summaries</li>
+        <li>Rewrite bullets with metrics</li>
+        <li>Target role-specific keywords</li>
+      </ul>
+    </article>
+  </section>
+
+  <section id="builder" class="builder panel">
+    <header class="builder-header">
+      <div>
+        <p class="eyebrow">Builder</p>
+        <h2>Form builder + inline editor + live preview</h2>
+      </div>
+      <div class="segmented">
+        <button type="button" [class.active]="mode() === 'form'" (click)="setMode('form')">Form</button>
+        <button type="button" [class.active]="mode() === 'inline'" (click)="setMode('inline')">Inline</button>
+      </div>
+    </header>
+
+    <div class="builder-layout">
+      <section class="editor-card">
+        <h3>{{ mode() === 'form' ? 'Structured form mode' : 'Direct template editing mode' }}</h3>
+        <article *ngFor="let section of orderedSections()" class="section-row" draggable="true">
+          <div>
+            <strong>{{ section.title }}</strong>
+            <small>{{ section.type }}</small>
+          </div>
+          <div class="row-actions">
+            <button type="button" (click)="moveSection(section.id, -1)">↑</button>
+            <button type="button" (click)="moveSection(section.id, 1)">↓</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="resume-preview" [attr.data-template]="resume().templateId">
+        <h1>{{ resume().basics.fullName }}</h1>
+        <p>{{ resume().basics.headline }} · {{ resume().basics.email }}</p>
+        <article *ngFor="let section of orderedSections()">
+          <h2>{{ section.title }}</h2>
+          <pre>{{ section.content | json }}</pre>
+        </article>
+      </section>
+    </div>
+  </section>
+
+  <section id="templates" class="panel">
+    <div class="builder-header">
+      <div>
+        <p class="eyebrow">Templates</p>
+        <h2>Choose from {{ catalog.length }} professional layouts</h2>
+      </div>
+      <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" aria-label="Filter templates by category">
+        <option value="all">All</option>
+        <option value="ats-friendly">ATS-friendly</option>
+        <option value="modern">Modern</option>
+        <option value="creative">Creative</option>
+        <option value="minimal">Minimal</option>
+        <option value="executive">Executive</option>
+      </select>
+    </div>
+    <div class="template-grid">
+      <button type="button" *ngFor="let template of visibleTemplates().slice(0, 12)" class="template-card" (click)="selectTemplate(template.id)">
+        <span>{{ template.category }}</span>
+        <strong>{{ template.name }}</strong>
+        <small>{{ template.visualCharacteristics }}</small>
+      </button>
+    </div>
+  </section>
+</main>
