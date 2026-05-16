@@ -11,3 +11,9 @@ Razorpay and AI provider configuration must use test/mock behavior locally unles
 
 ## 2026-05-16: GitHub publication deferred
 Do not publish the repository until QA approves. Current machine is missing the `gh` CLI, so publication also requires GitHub CLI installation and authentication.
+
+## 2026-05-16: Shared contracts are the app boundary
+Both Angular and NestJS consume `@resume-builder/shared` for API route constants, DTOs, PDF price, and template-switching helpers to prevent frontend/backend drift.
+
+## 2026-05-16: Browser screenshots deferred to QA
+The CLI worker verified Angular with tests/builds but did not launch a browser capture session. Screenshot placeholders and capture requirements live in `docs/screenshots/README.md` and `docs/design/screenshot-github-asset-plan.md`.

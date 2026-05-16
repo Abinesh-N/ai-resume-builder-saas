@@ -32,6 +32,6 @@ yarn-error.log*
 !.vscode/settings.json
 
 # generated media
-screenshots/
-exports/
-tmp/
+/screenshots/
+/exports/
+/tmp/
