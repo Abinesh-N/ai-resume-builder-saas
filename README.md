@@ -137,4 +137,6 @@ Latest successful focused checks during integration:
 
 ## GitHub publication status
 
-Do not create or push a public GitHub repository yet. QA approval must complete first. See `docs/github-publication-plan.md`.
+This repository was published publicly by explicit user override before technical QA approval. QA is **NOT APPROVED**: the latest QA pass reported an API startup blocker (`Nest UnknownDependenciesException` for a `PaymentService` dependency). Treat the public repository as a user-approved publication snapshot, not as a production-ready or QA-certified release.
+
+See `docs/github-publication-plan.md` for publication context and follow-up checks.
