@@ -1,75 +1,71 @@
-# Recovery Integration Plan: AI Resume Builder SaaS
+# Recovery Fix Implementation Plan
 
-> For Hermes: execute inside /Users/rndtesting/projects/resume-builder-saas. Produce one durable monorepo artifact only; do not create or push a GitHub repository until a later QA task explicitly approves publication.
+> For Hermes: implement directly with strict TDD; do not publish or push.
 
-Goal: recover the project by integrating bootstrap, design/templates, backend, frontend, documentation, and verification into a single production-ready monorepo at /Users/rndtesting/projects/resume-builder-saas.
+Goal: Add a real TipTap-backed inline resume editor in the Angular app and a real NestJS PDF export path that writes and serves a generated PDF or deterministic local fallback artifact after payment verification.
 
-Architecture: npm workspaces own apps/api, apps/web, packages/shared, and packages/templates. The shared package defines DTOs, route constants, PDF pricing, and content-preserving template helpers consumed by both NestJS and Angular. The API uses safe local/mock defaults for auth, Razorpay, PDF, and AI; production deployment documentation describes RDS/PostgreSQL, Nginx, and secret handling.
+Architecture: Keep canonical resume data in the existing shared ResumeDocument signal and use pure helper functions to convert editable text/html back into section content so template switching continues to preserve content. Backend export will use PdfService to render the current resume HTML, attempt Puppeteer PDF generation, persist the artifact under a local exports directory, and expose a guarded download endpoint.
 
-Tech Stack: Angular 21 metadata and build config, NestJS 11 REST API, TypeScript NodeNext, node:test checks, PostgreSQL/RDS schema docs, Razorpay HMAC verification, Puppeteer-ready PDF export service, TipTap-ready frontend editor boundaries, Docker Compose local PostgreSQL.
+Tech Stack: Angular standalone components, @tiptap/core + @tiptap/starter-kit, NestJS, Puppeteer, Node test runner, TypeScript.
 
 ---
 
-## Task 1: Inspect and preserve prior handoffs
+## Task 1: Add inline editor pure-state tests
 
-Objective: confirm the recovery inputs and current durable monorepo state.
+Objective: Prove editor updates mutate canonical resume content while template switching preserves those edits.
 
 Files:
-- Read: kanban tasks t_810ae4d3, t_6e067905, t_a1734867, t_e2601a4a, t_94f1fd2b, t_8dd0796d
-- Read: /Users/rndtesting/.hermes/hermes-agent/.worktrees/t_7d7a9e27/reports/resume-builder-technical-brief.md
-- Inspect: /Users/rndtesting/projects/resume-builder-saas
+- Modify: apps/web/src/app/builder-state.spec.ts
+- Modify: apps/web/src/app/builder-state.ts
 
 Steps:
-1. Verify existing project is the Resume Builder SaaS, not Hermes Agent.
-2. Confirm apps/api, apps/web, packages/shared, packages/templates, docs/design, .env.example, README, docker-compose.yml, and deployment docs exist.
-3. Record QA blockers in DECISIONS.md/docs/verification.md if needed.
+1. Write failing tests for converting a summary text edit into ResumeDocument content.
+2. Write failing tests showing template selection after an inline edit keeps the edited content.
+3. Run: npm run test --workspace apps/web (expect failures because helpers do not exist).
+4. Implement minimal helper functions in builder-state.ts.
+5. Re-run web tests and commit.
 
-## Task 2: Fix API contract regressions with tests first
+## Task 2: Add TipTap inline editor integration
 
-Objective: make guarded backend controllers use authenticated user identity, unique payment orders, and entitlement-checked PDF exports.
-
-Files:
-- Modify: apps/api/src/auth/*.ts
-- Modify: apps/api/src/resumes/*.ts
-- Modify: apps/api/src/payments/*.ts
-- Modify: apps/api/src/pdf/*.ts
-- Test: apps/api/src/**/*.spec.ts
-
-TDD steps:
-1. Run API tests and observe failures from missing user-aware resume service methods and non-unique order IDs.
-2. Implement minimal service/controller fixes.
-3. Re-run npm run test --workspace apps/api and npm run build --workspace apps/api.
-4. Commit as feat: harden api identity and payment contracts.
-
-## Task 3: Normalize workspace test scripts
-
-Objective: make root npm run test pass reliably on shell environments that do not expand ** globs.
+Objective: Wire @tiptap/core into AppComponent inline mode without replacing the canonical resume signal.
 
 Files:
-- Modify: packages/shared/package.json
-- Modify: packages/templates/package.json
-- Modify: apps/web/package.json if needed
-- Optionally add shallow tests for packages/templates
+- Modify: apps/web/src/app/app.component.ts
+- Modify: apps/web/src/app/app.component.html
+- Modify: apps/web/src/styles.css
 
 Steps:
-1. Reproduce the package test failure from node --test dist/**/*.test.js.
-2. Replace fragile glob patterns with shell-portable dist/*.test.js or build-only script where a workspace has no tests.
-3. Run focused package tests, then root npm run test.
-4. Commit as test: make workspace test scripts portable.
+1. Add component-level TipTap Editor lifecycle, active section selection, editable HTML signal, and save handler that calls the pure helper.
+2. Render an editor host in inline mode and preserve the existing form section ordering/template preview UI.
+3. Run web lint/test/build; fix integration/type errors.
+4. Commit.
 
-## Task 4: Final integration verification and documentation
+## Task 3: Add PDF artifact generation tests
 
-Objective: record exact local verification outputs and produce a review-ready recovery handoff.
+Objective: Prove paid export creates a local artifact and exposes deterministic metadata/download behavior, while unpaid export remains forbidden.
 
 Files:
-- Modify: README.md
-- Modify: DECISIONS.md
-- Modify: docs/verification.md
-- Use: git diff --check and secret scan commands
+- Modify: apps/api/src/pdf/pdf.service.spec.ts
+- Modify: apps/api/src/pdf/pdf.service.ts
+- Modify: apps/api/src/pdf/pdf.controller.ts
+- Modify: apps/api/src/app.module.ts
 
 Steps:
-1. Run install/lockfile check if necessary.
-2. Run npm run verify:repo, npm run lint, npm run test, npm run build, git diff --check, and a basic secret grep.
-3. Update docs/verification.md with exact command results and limitations.
-4. Commit as docs: record recovery verification.
-5. Add kanban comment with local path, branch, commit SHA, tests, files changed, and limitations; block review-required for QA rather than publishing.
+1. Write failing tests for paid export artifact creation using a test export directory and disabled browser path to exercise deterministic fallback.
+2. Write failing tests for resolving a generated export for download.
+3. Run: npm run test --workspace apps/api (expect failures because artifact methods are missing).
+4. Implement minimal PdfService artifact generation, Puppeteer attempt, fallback PDF writer, and lookup method.
+5. Add controller GET /pdf/exports/:exportId/download response handling.
+6. Re-run api tests/lint/build and commit.
+
+## Task 4: Full verification and handoff
+
+Objective: Verify the whole monorepo, scan for secrets, commit final recovery state, and block for review.
+
+Steps:
+1. Run npm run lint --workspace apps/web; npm run test --workspace apps/web; npm run build --workspace apps/web.
+2. Run npm run lint --workspace apps/api; npm run test --workspace apps/api; npm run build --workspace apps/api.
+3. Run npm run verify:repo and root lint/test/build/verify if feasible on local Node.
+4. Run git diff --check and a basic added-line secret scan.
+5. Commit final changes locally.
+6. Add kanban review-required handoff comment with branch, commit SHA, changed files, commands/results, limitations; then block for human review.
