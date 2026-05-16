@@ -48,17 +48,26 @@
 
     <div class="builder-layout">
       <section class="editor-card">
-        <h3>{{ mode() === 'form' ? 'Structured form mode' : 'Direct template editing mode' }}</h3>
-        <article *ngFor="let section of orderedSections()" class="section-row" draggable="true">
-          <div>
+        <h3>{{ mode() === 'form' ? 'Structured form mode' : 'TipTap inline editing mode' }}</h3>
+        <article *ngFor="let section of orderedSections()" class="section-row" draggable="true" [class.active-section]="activeSectionId() === section.id">
+          <button type="button" class="section-picker" (click)="setActiveSection(section.id)">
             <strong>{{ section.title }}</strong>
             <small>{{ section.type }}</small>
-          </div>
+          </button>
           <div class="row-actions">
             <button type="button" (click)="moveSection(section.id, -1)">↑</button>
             <button type="button" (click)="moveSection(section.id, 1)">↓</button>
           </div>
         </article>
+
+        <div class="inline-editor" [hidden]="mode() !== 'inline'" aria-label="TipTap inline resume editor">
+          <div class="inline-editor-toolbar">
+            <span>Editing: <strong>{{ activeSection()?.title }}</strong></span>
+            <button type="button" class="primary" (click)="saveInlineSection()">Save inline edit</button>
+          </div>
+          <div #inlineEditorHost class="tiptap-surface"></div>
+          <p class="editor-help">TipTap editor text is saved back into the canonical resume content before template switching or PDF export.</p>
+        </div>
       </section>
 
       <section class="resume-preview" [attr.data-template]="resume().templateId">
