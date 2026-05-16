@@ -48,14 +48,14 @@ scripts/
 
 ## Setup
 
-1. Install Node.js 20.19+ and npm 10+.
+1. Install Node.js 22.12+ and npm 10+.
 2. Copy `.env.example` to `.env` and keep local/test defaults unless real integration testing is required.
 3. Install dependencies once implementation packages are expanded:
    `npm install`
 4. Run the bootstrap verification:
    `npm run verify:repo`
 
-Current local note: this machine has Node 18.12.0 and npm 8.19.2, which is below the planned Angular 21/NestJS 11 development engine. Upgrade Node before installing/running the full app.
+Current local note: this machine has Node 18.12.0 and npm 8.19.2, which is below the planned Angular 21/NestJS 11/Puppeteer 25 development engine. Upgrade Node before installing/running the full app.
 
 ## Required product capabilities to preserve during implementation
 
