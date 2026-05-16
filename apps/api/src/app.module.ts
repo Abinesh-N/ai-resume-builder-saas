@@ -20,6 +20,17 @@ import { UsersController } from './users/users.controller.js';
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true }), JwtModule.register({ secret: requiredJwtSecret() })],
   controllers: [AuthController, UsersController, ResumeController, TemplateController, PaymentController, PdfController, AiController],
-  providers: [ResumeService, TemplateService, PaymentService, PdfService, AiService, DevAuthGuard],
+  providers: [
+    ResumeService,
+    TemplateService,
+    PaymentService,
+    {
+      provide: PdfService,
+      useFactory: (payments: PaymentService, resumes: ResumeService) => new PdfService(payments, resumes),
+      inject: [PaymentService, ResumeService],
+    },
+    AiService,
+    DevAuthGuard,
+  ],
 })
 export class AppModule {}
